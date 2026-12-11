@@ -1,35 +1,25 @@
 import React, { useState } from 'react';
-import { 
-  Building2, 
-  LayoutDashboard, 
-  UserPlus, 
-  Bus, 
-  QrCode, 
-  Receipt, 
-  RotateCcw,
-  ShieldCheck, 
-  ChevronDown,
-  Radio,
-  LogOut,
+import {
+  Navigation,
+  MapPin,
+  Car,
+  Wallet,
   Users,
-  PlusCircle,
-  FileText,
-  FileSpreadsheet
+  FileSpreadsheet,
+  ChevronDown,
+  RotateCcw,
+  LogOut,
+  ListChecks,
 } from 'lucide-react';
-import { UsuarioSistema, PerfilUsuario } from '../types/tfd';
+import { UsuarioSistema } from '../types/mobife';
 
 interface NavbarProps {
   currentTab: string;
   setCurrentTab: (tab: string) => void;
   activeUser: UsuarioSistema;
   onLogout: () => void;
-  onOpenCadastroPaciente: () => void;
-  onOpenEmitirOS: () => void;
   onResetData: () => void;
-  pendingCount: number;
-  tripsTodayCount: number;
-  totalOrdersCount?: number;
-  googleUser: any;
+  activeRidesCount: number;
   sheetMeta: any;
   onOpenGoogleSheetsModal: () => void;
 }
@@ -39,259 +29,135 @@ export const Navbar: React.FC<NavbarProps> = ({
   setCurrentTab,
   activeUser,
   onLogout,
-  onOpenCadastroPaciente,
-  onOpenEmitirOS,
   onResetData,
-  pendingCount,
-  tripsTodayCount,
-  totalOrdersCount = 0,
-  googleUser,
+  activeRidesCount,
   sheetMeta,
   onOpenGoogleSheetsModal,
 }) => {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
-
-  const getProfileBadge = (perfil: PerfilUsuario) => {
-    switch (perfil) {
-      case 'Master':
-        return 'bg-purple-100 text-purple-800 border-purple-200';
-      case 'Operador':
-        return 'bg-blue-100 text-blue-800 border-blue-200';
-      case 'Atendente_PSF':
-        return 'bg-amber-100 text-amber-800 border-amber-200';
-      case 'Fiscal_Embarque':
-        return 'bg-emerald-100 text-emerald-800 border-emerald-200';
-      default:
-        return 'bg-slate-100 text-slate-800 border-slate-200';
-    }
-  };
-
   const isMaster = activeUser.perfil === 'Master';
 
   return (
-    <header className="bg-white border-b border-slate-200 sticky top-0 z-40">
-      {/* Top Header Bar */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 gap-3">
-          
-          {/* Brand Zone */}
-          <div className="flex items-center gap-3 shrink-0">
-            <div className="w-9 h-9 rounded-lg bg-emerald-700 text-white flex items-center justify-center shadow-xs">
-              <Building2 className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="font-extrabold text-slate-900 text-base tracking-tight leading-tight">
-                  Central TFD
-                </span>
-                <span className="text-[10px] uppercase font-bold tracking-wider text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200/60 hidden sm:inline-block">
-                  SUS Municipal
-                </span>
-              </div>
-              <p className="text-[11px] text-slate-500 leading-none mt-0.5">
-                Tratamento Fora do Domicílio
-              </p>
-            </div>
-          </div>
+    <>
+      {/* Desktop & Mobile Top Bar (Clean 3-Zone Contract) */}
+      <header className="bg-white border-b border-slate-200 sticky top-0 z-40">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-8">
+          {/* Zone 1: Brand Wordmark */}
+          <button
+            type="button"
+            onClick={() => setCurrentTab('solicitar')}
+            className="flex items-center gap-2 text-lg font-extrabold tracking-tight text-slate-900 whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <span className="w-8 h-8 rounded-lg bg-amber-400 text-slate-950 flex items-center justify-center">
+              <Navigation className="w-4 h-4 fill-slate-950" />
+            </span>
+            <span>MobiFé</span>
+          </button>
 
-          {/* Navigation Links */}
-          <nav className="hidden lg:flex items-center gap-1 text-xs font-medium">
+          {/* Zone 2: Concise Navigation Links (Desktop) */}
+          <nav className="hidden lg:flex items-center gap-6 text-sm font-semibold text-slate-600">
             <button
-              onClick={() => setCurrentTab('dashboard')}
-              className={`flex items-center gap-1.5 px-3 py-2 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
-                currentTab === 'dashboard'
-                  ? 'bg-slate-900 text-white font-semibold'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+              onClick={() => setCurrentTab('solicitar')}
+              className={`py-2 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                currentTab === 'solicitar'
+                  ? 'border-amber-500 text-slate-950'
+                  : 'border-transparent hover:text-slate-900'
               }`}
             >
-              <LayoutDashboard className="w-4 h-4" />
-              <span>Painel</span>
+              Solicitar
             </button>
 
             <button
-              onClick={() => setCurrentTab('monitoramento')}
-              className={`flex items-center gap-1.5 px-3 py-2 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
-                currentTab === 'monitoramento'
-                  ? 'bg-slate-900 text-white font-semibold'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+              onClick={() => setCurrentTab('corridas')}
+              className={`py-2 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1.5 ${
+                currentTab === 'corridas'
+                  ? 'border-amber-500 text-slate-950'
+                  : 'border-transparent hover:text-slate-900'
               }`}
             >
-              <Radio className="w-4 h-4 text-emerald-600" />
-              <span>Monitoramento</span>
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse ml-0.5" />
-            </button>
-
-            <button
-              onClick={() => setCurrentTab('triagem')}
-              className={`flex items-center gap-1.5 px-3 py-2 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
-                currentTab === 'triagem'
-                  ? 'bg-slate-900 text-white font-semibold'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-              }`}
-            >
-              <UserPlus className="w-4 h-4" />
-              <span>Triagem</span>
-              {pendingCount > 0 && (
-                <span className="ml-1 px-1.5 py-0.2 text-[10px] font-bold rounded-full bg-amber-500 text-white tabular-nums">
-                  {pendingCount}
-                </span>
-              )}
-            </button>
-
-            {/* Ordens TFD Emitidas (Master & Operators) */}
-            <button
-              onClick={() => setCurrentTab('ordens')}
-              className={`flex items-center gap-1.5 px-3 py-2 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
-                currentTab === 'ordens'
-                  ? 'bg-emerald-800 text-white font-bold shadow-xs'
-                  : 'text-emerald-700 hover:text-emerald-900 hover:bg-emerald-50'
-              }`}
-              title="Aba Master: Visualizar pacientes com ordens emitidas e imprimir guias/etiquetas"
-            >
-              <FileText className="w-4 h-4" />
-              <span>Ordens TFD</span>
-              {totalOrdersCount > 0 && (
-                <span className="ml-1 px-1.5 py-0.2 text-[10px] font-bold rounded-full bg-emerald-600 text-white tabular-nums">
-                  {totalOrdersCount}
+              <span>Corridas</span>
+              {activeRidesCount > 0 && (
+                <span className="font-mono tabular-nums text-xs text-amber-700 font-bold">
+                  ({activeRidesCount})
                 </span>
               )}
             </button>
 
             <button
               onClick={() => setCurrentTab('frota')}
-              className={`flex items-center gap-1.5 px-3 py-2 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
+              className={`py-2 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 currentTab === 'frota'
-                  ? 'bg-slate-900 text-white font-semibold'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                  ? 'border-amber-500 text-slate-950'
+                  : 'border-transparent hover:text-slate-900'
               }`}
             >
-              <Bus className="w-4 h-4" />
-              <span>Frota & Viagens</span>
+              Motoristas
             </button>
 
             <button
-              onClick={() => setCurrentTab('embarque')}
-              className={`flex items-center gap-1.5 px-3 py-2 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
-                currentTab === 'embarque'
-                  ? 'bg-slate-900 text-white font-semibold'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+              onClick={() => setCurrentTab('financeiro')}
+              className={`py-2 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                currentTab === 'financeiro'
+                  ? 'border-amber-500 text-slate-950'
+                  : 'border-transparent hover:text-slate-900'
               }`}
             >
-              <QrCode className="w-4 h-4" />
-              <span>Embarque & Voucher</span>
-              {tripsTodayCount > 0 && (
-                <span className="ml-1 px-1.5 py-0.2 text-[10px] font-bold rounded-full bg-emerald-600 text-white tabular-nums">
-                  {tripsTodayCount}
-                </span>
-              )}
+              Financeiro
             </button>
 
-            <button
-              onClick={() => setCurrentTab('diarias')}
-              className={`flex items-center gap-1.5 px-3 py-2 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
-                currentTab === 'diarias'
-                  ? 'bg-slate-900 text-white font-semibold'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-              }`}
-            >
-              <Receipt className="w-4 h-4" />
-              <span>Ajuda de Custo</span>
-            </button>
-
-            {/* Operadores (Accessible to Master) */}
             {isMaster && (
               <button
                 onClick={() => setCurrentTab('operadores')}
-                className={`flex items-center gap-1.5 px-3 py-2 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
+                className={`py-2 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   currentTab === 'operadores'
-                    ? 'bg-purple-900 text-white font-semibold'
-                    : 'text-purple-700 hover:text-purple-900 hover:bg-purple-50'
+                    ? 'border-amber-500 text-slate-950'
+                    : 'border-transparent hover:text-slate-900'
                 }`}
               >
-                <Users className="w-4 h-4" />
-                <span>Operadores</span>
+                Operadores
               </button>
             )}
           </nav>
 
-          {/* Quick Actions Buttons */}
-          <div className="flex items-center gap-2">
-            <button
-              onClick={onOpenCadastroPaciente}
-              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-lg text-xs font-bold transition cursor-pointer"
-              title="Cadastrar Novo Paciente no SUS"
-            >
-              <PlusCircle className="w-3.5 h-3.5 text-emerald-700" />
-              <span>+ Paciente</span>
-            </button>
-
-            <button
-              onClick={onOpenEmitirOS}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-xs font-bold shadow-2xs transition cursor-pointer"
-              title="Emitir Ordem TFD Gratuita e Etiqueta"
-            >
-              <FileText className="w-3.5 h-3.5" />
-              <span>+ Fazer Ordem TFD</span>
-            </button>
-
-            {/* Google Sheets Database Status Button */}
+          {/* Zone 3: Google Planilhas & User Account */}
+          <div className="flex items-center gap-2.5 shrink-0">
             <button
               onClick={onOpenGoogleSheetsModal}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer ${
+              className={`min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition whitespace-nowrap shrink-0 cursor-pointer ${
                 sheetMeta
-                  ? 'bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100'
-                  : googleUser
-                  ? 'bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100'
-                  : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
+                  : 'bg-slate-900 text-white border-slate-900 hover:bg-slate-800'
               }`}
-              title="Banco de Dados Google Planilhas (Google Workspace)"
+              title="Gerenciar banco de dados no Google Planilhas"
             >
-              <FileSpreadsheet className={`w-3.5 h-3.5 ${sheetMeta ? 'text-emerald-600' : 'text-slate-500'}`} />
-              <span className="hidden md:inline">
-                {sheetMeta ? 'Google Planilha: Ativa' : googleUser ? 'Configurar Planilha' : 'Conectar Planilha'}
+              <FileSpreadsheet className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">
+                {sheetMeta ? 'Planilha Conectada' : 'Google Planilhas'}
               </span>
-              {sheetMeta && (
-                <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-              )}
             </button>
 
-            {/* User Profile Menu & Logout */}
             <div className="relative">
               <button
                 onClick={() => setUserMenuOpen(!userMenuOpen)}
-                className="flex items-center gap-2 p-1.5 rounded-lg border border-slate-200 hover:border-slate-300 bg-white transition-all text-left cursor-pointer"
+                className="min-h-[38px] flex items-center gap-2 px-2.5 py-1 rounded-xl border border-slate-200 hover:border-slate-300 bg-white text-xs font-semibold text-slate-800 cursor-pointer whitespace-nowrap shrink-0"
               >
-                <div className="w-8 h-8 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center font-bold text-xs">
+                <span className="w-6 h-6 rounded-full bg-slate-900 text-amber-400 flex items-center justify-center font-bold text-[11px]">
                   {activeUser.nome_completo.charAt(0)}
-                </div>
-                <div className="hidden sm:block text-left pr-1">
-                  <div className="text-xs font-semibold text-slate-900 leading-tight max-w-[120px] truncate">
-                    {activeUser.nome_completo.split(' ')[0]}
-                  </div>
-                  <span className={`text-[9px] font-bold px-1.5 py-0.2 rounded border inline-block ${getProfileBadge(activeUser.perfil)}`}>
-                    {activeUser.perfil.replace('_', ' ')}
-                  </span>
-                </div>
-                <ChevronDown className="w-3 h-3 text-slate-400" />
+                </span>
+                <span className="hidden sm:inline max-w-[110px] truncate">
+                  {activeUser.nome_completo.split(' ')[0]}
+                </span>
+                <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
               </button>
 
               {userMenuOpen && (
-                <div className="absolute right-0 mt-2 w-64 bg-white rounded-xl shadow-xl border border-slate-200 py-2 z-50 animate-scale-in">
+                <div className="absolute right-0 mt-2 w-60 bg-white rounded-xl shadow-xl border border-slate-200 py-2 z-50">
                   <div className="px-4 py-2.5 border-b border-slate-100">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-                      Operador Conectado
-                    </span>
-                    <div className="text-xs font-bold text-slate-900 mt-0.5">
+                    <div className="text-xs font-bold text-slate-900">
                       {activeUser.nome_completo}
                     </div>
-                    <div className="text-[11px] text-slate-500 font-mono mt-0.5">
-                      CPF: {activeUser.cpf}
-                    </div>
                     <div className="text-[11px] text-slate-500 mt-0.5">
-                      {activeUser.cargo}
-                    </div>
-                    <div className="text-[10px] text-emerald-700 font-medium mt-1">
-                      {activeUser.ponto_tfd_lotacao || 'Central TFD'}
+                      {activeUser.perfil} · {activeUser.cargo}
                     </div>
                   </div>
 
@@ -302,10 +168,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                           setCurrentTab('operadores');
                           setUserMenuOpen(false);
                         }}
-                        className="w-full px-4 py-2 text-left flex items-center gap-2.5 text-xs text-purple-700 hover:bg-purple-50 transition cursor-pointer font-semibold"
+                        className="w-full px-4 py-2 text-left flex items-center gap-2 text-xs text-slate-700 hover:bg-slate-50 cursor-pointer font-semibold"
                       >
-                        <Users className="w-4 h-4" />
-                        <span>Gerenciar Operadores & Acessos</span>
+                        <Users className="w-4 h-4 text-slate-500" />
+                        <span>Gerenciar Operadores</span>
                       </button>
                     )}
 
@@ -314,10 +180,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                         onResetData();
                         setUserMenuOpen(false);
                       }}
-                      className="w-full px-4 py-2 text-left flex items-center gap-2.5 text-xs text-slate-600 hover:bg-slate-50 transition cursor-pointer"
+                      className="w-full px-4 py-2 text-left flex items-center gap-2 text-xs text-slate-600 hover:bg-slate-50 cursor-pointer"
                     >
                       <RotateCcw className="w-4 h-4 text-slate-400" />
-                      <span>Restaurar Base Inicial (1 Exemplo)</span>
+                      <span>Restaurar Base Inicial</span>
                     </button>
 
                     <div className="my-1 border-t border-slate-100" />
@@ -327,75 +193,101 @@ export const Navbar: React.FC<NavbarProps> = ({
                         setUserMenuOpen(false);
                         onLogout();
                       }}
-                      className="w-full px-4 py-2 text-left flex items-center gap-2.5 text-xs text-rose-600 hover:bg-rose-50 transition cursor-pointer font-bold"
+                      className="w-full px-4 py-2 text-left flex items-center gap-2 text-xs text-rose-600 hover:bg-rose-50 cursor-pointer font-bold"
                     >
-                      <LogOut className="w-4 h-4 text-rose-500" />
-                      <span>Sair do Sistema (Logout)</span>
+                      <LogOut className="w-4 h-4" />
+                      <span>Sair</span>
                     </button>
                   </div>
                 </div>
               )}
             </div>
-
           </div>
         </div>
+      </header>
 
-        {/* Mobile Navigation bar */}
-        <div className="lg:hidden flex items-center justify-around py-2 border-t border-slate-100 overflow-x-auto text-[11px] gap-1">
+      {/* Mobile Bottom Tab Bar (Thumb Zone Ergonomics <= 15% height) */}
+      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 grid grid-cols-5 h-16 items-center">
+        <button
+          onClick={() => setCurrentTab('solicitar')}
+          className={`flex flex-col items-center justify-center h-full text-[10px] font-semibold cursor-pointer ${
+            currentTab === 'solicitar' ? 'text-slate-950 font-bold' : 'text-slate-500'
+          }`}
+        >
+          <MapPin
+            className={`w-5 h-5 ${
+              currentTab === 'solicitar' ? 'text-amber-500' : 'text-slate-400'
+            }`}
+          />
+          <span className="mt-0.5">Chamar</span>
+        </button>
+
+        <button
+          onClick={() => setCurrentTab('corridas')}
+          className={`flex flex-col items-center justify-center h-full text-[10px] font-semibold cursor-pointer ${
+            currentTab === 'corridas' ? 'text-slate-950 font-bold' : 'text-slate-500'
+          }`}
+        >
+          <ListChecks
+            className={`w-5 h-5 ${
+              currentTab === 'corridas' ? 'text-amber-500' : 'text-slate-400'
+            }`}
+          />
+          <span className="mt-0.5">Corridas</span>
+        </button>
+
+        <button
+          onClick={() => setCurrentTab('frota')}
+          className={`flex flex-col items-center justify-center h-full text-[10px] font-semibold cursor-pointer ${
+            currentTab === 'frota' ? 'text-slate-950 font-bold' : 'text-slate-500'
+          }`}
+        >
+          <Car
+            className={`w-5 h-5 ${
+              currentTab === 'frota' ? 'text-amber-500' : 'text-slate-400'
+            }`}
+          />
+          <span className="mt-0.5">Frota</span>
+        </button>
+
+        <button
+          onClick={() => setCurrentTab('financeiro')}
+          className={`flex flex-col items-center justify-center h-full text-[10px] font-semibold cursor-pointer ${
+            currentTab === 'financeiro' ? 'text-slate-950 font-bold' : 'text-slate-500'
+          }`}
+        >
+          <Wallet
+            className={`w-5 h-5 ${
+              currentTab === 'financeiro' ? 'text-amber-500' : 'text-slate-400'
+            }`}
+          />
+          <span className="mt-0.5">Caixa</span>
+        </button>
+
+        {isMaster ? (
           <button
-            onClick={() => setCurrentTab('dashboard')}
-            className={`px-2 py-1 rounded font-medium whitespace-nowrap ${currentTab === 'dashboard' ? 'bg-slate-900 text-white font-bold' : 'text-slate-600'}`}
+            onClick={() => setCurrentTab('operadores')}
+            className={`flex flex-col items-center justify-center h-full text-[10px] font-semibold cursor-pointer ${
+              currentTab === 'operadores' ? 'text-slate-950 font-bold' : 'text-slate-500'
+            }`}
           >
-            Painel
+            <Users
+              className={`w-5 h-5 ${
+                currentTab === 'operadores' ? 'text-amber-500' : 'text-slate-400'
+              }`}
+            />
+            <span className="mt-0.5">Equipe</span>
           </button>
+        ) : (
           <button
-            onClick={() => setCurrentTab('monitoramento')}
-            className={`px-2 py-1 rounded font-medium whitespace-nowrap flex items-center gap-1 ${currentTab === 'monitoramento' ? 'bg-slate-900 text-white font-bold' : 'text-slate-600'}`}
+            onClick={onOpenGoogleSheetsModal}
+            className="flex flex-col items-center justify-center h-full text-[10px] font-semibold text-slate-500 cursor-pointer"
           >
-            <Radio className="w-3 h-3 text-emerald-500" />
-            Ao Vivo
+            <FileSpreadsheet className="w-5 h-5 text-emerald-600" />
+            <span className="mt-0.5">Planilha</span>
           </button>
-          <button
-            onClick={() => setCurrentTab('triagem')}
-            className={`px-2 py-1 rounded font-medium whitespace-nowrap ${currentTab === 'triagem' ? 'bg-slate-900 text-white font-bold' : 'text-slate-600'}`}
-          >
-            Pacientes ({pendingCount})
-          </button>
-          <button
-            onClick={() => setCurrentTab('ordens')}
-            className={`px-2 py-1 rounded font-medium whitespace-nowrap flex items-center gap-1 ${currentTab === 'ordens' ? 'bg-emerald-800 text-white font-bold' : 'text-emerald-700'}`}
-          >
-            <FileText className="w-3 h-3 text-emerald-500" />
-            Ordens ({totalOrdersCount})
-          </button>
-          <button
-            onClick={() => setCurrentTab('frota')}
-            className={`px-2 py-1 rounded font-medium whitespace-nowrap ${currentTab === 'frota' ? 'bg-slate-900 text-white font-bold' : 'text-slate-600'}`}
-          >
-            Frota
-          </button>
-          <button
-            onClick={() => setCurrentTab('embarque')}
-            className={`px-2 py-1 rounded font-medium whitespace-nowrap ${currentTab === 'embarque' ? 'bg-slate-900 text-white font-bold' : 'text-slate-600'}`}
-          >
-            Embarque
-          </button>
-          <button
-            onClick={() => setCurrentTab('diarias')}
-            className={`px-2 py-1 rounded font-medium whitespace-nowrap ${currentTab === 'diarias' ? 'bg-slate-900 text-white font-bold' : 'text-slate-600'}`}
-          >
-            Diárias
-          </button>
-          {isMaster && (
-            <button
-              onClick={() => setCurrentTab('operadores')}
-              className={`px-2 py-1 rounded font-medium whitespace-nowrap text-purple-700 ${currentTab === 'operadores' ? 'bg-purple-900 text-white font-bold' : ''}`}
-            >
-              Operadores
-            </button>
-          )}
-        </div>
-      </div>
-    </header>
+        )}
+      </nav>
+    </>
   );
 };

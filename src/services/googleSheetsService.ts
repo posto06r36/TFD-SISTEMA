@@ -1,7 +1,7 @@
-import { TFDDatabase, Paciente, SolicitacaoTFD, ViagemAgendada, PassageiroViagem, DiariaAjudaCusto, Veiculo, Motorista, UnidadeSaude, PontoEspera, UsuarioSistema } from '../types/tfd';
+import { MobiFeDatabase } from '../types/mobife';
 
-const SPREADSHEET_TITLE = 'Central TFD Municipal - Banco de Dados';
-const SHEET_ID_KEY = 'tfd_google_sheet_id';
+const SPREADSHEET_TITLE = 'MobiFé SVF - Banco de Dados';
+const SHEET_ID_KEY = 'mobife_google_sheet_id';
 
 export interface GoogleSheetMeta {
   id: string;
@@ -21,10 +21,12 @@ export function setStoredSpreadsheetId(id: string | null): void {
   }
 }
 
-// 1. Search for existing TFD spreadsheet in Google Drive
-export async function findTFDSpreadsheet(token: string): Promise<GoogleSheetMeta | null> {
+// 1. Buscar planilha existente no Google Drive
+export async function findMobiSpreadsheet(token: string): Promise<GoogleSheetMeta | null> {
   try {
-    const q = encodeURIComponent(`name = '${SPREADSHEET_TITLE}' and mimeType = 'application/vnd.google-apps.spreadsheet' and trashed = false`);
+    const q = encodeURIComponent(
+      `name = '${SPREADSHEET_TITLE}' and mimeType = 'application/vnd.google-apps.spreadsheet' and trashed = false`
+    );
     const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,webViewLink)`, {
       headers: { Authorization: `Bearer ${token}` },
     });
@@ -49,42 +51,39 @@ export async function findTFDSpreadsheet(token: string): Promise<GoogleSheetMeta
   }
 }
 
-// 2. Headers definition for all 10 tables
+// 2. Definição das abas no Google Planilhas
 export const HEADERS = {
-  Pacientes: [
-    'ID', 'CPF', 'Cartão SUS', 'Nome Completo', 'Data de Nascimento', 'WhatsApp', 'Endereço', 'Bairro', 'Unidade Saúde ID', 'Grupo Vulnerabilidade', 'Criado Em'
+  Passageiros: [
+    'ID', 'Nome Completo', 'WhatsApp', 'CPF', 'Bairro Padrão', 'Endereço Padrão', 'Observações', 'Total Corridas', 'Criado Em'
   ],
-  Solicitacoes_TFD: [
-    'ID', 'Número Ordem OS', 'Paciente ID', 'CID-10', 'Descrição CID', 'Especialidade Médica', 'Hospital de Destino', 'Cidade de Destino', 'Data Consulta', 'Horário Consulta', 'Requer Acompanhante', 'Justificativa Acompanhante', 'Status', 'Ponto Espera', 'Horário Saída Previsto', 'Data Viagem', 'Operador Emissor', 'Data Solicitação', 'Observações'
-  ],
-  Viagens: [
-    'ID', 'Código da Viagem', 'Cidade Destino', 'Data de Partida', 'Horário Partida', 'Ponto de Encontro', 'Veículo ID', 'Motorista ID', 'Status da Viagem', 'Observações'
-  ],
-  Passageiros_Viagem: [
-    'ID', 'Viagem ID', 'Solicitação ID', 'Tipo Passageiro', 'Nome Passageiro', 'CPF Passageiro', 'Cartão SUS', 'Número Poltrona', 'Status Presença', 'Voucher Token', 'Ponto de Espera', 'Horário Embarque'
-  ],
-  Diarias: [
-    'ID', 'Solicitação ID', 'Tipo Concessão', 'Valor Pago (R$)', 'Forma Pagamento', 'Recibo Assinado', 'Data Pagamento', 'Observações'
-  ],
-  Veiculos: [
-    'ID', 'Placa', 'Modelo', 'Capacidade', 'Status', 'Tipo Veículo'
+  Corridas: [
+    'ID', 'Código Corrida', 'Passageiro ID', 'Passageiro Nome', 'WhatsApp', 'Categoria', 'Origem', 'Destino', 'Distância (km)', 'Tempo (min)', 'Valor Total (R$)', 'Taxa App (R$)', 'Valor Motorista (R$)', 'Pagamento', 'Status', 'Motorista Nome', 'Veículo', 'PIN Embarque', 'Data Corrida', 'Hora', 'Observações'
   ],
   Motoristas: [
-    'ID', 'Nome Completo', 'CPF', 'CNH', 'Categoria CNH', 'Celular'
+    'ID', 'Nome Completo', 'CPF', 'CNH', 'Cat CNH', 'WhatsApp', 'Veículo ID', 'Status', 'Avaliação', 'Repasse (%)'
   ],
-  Unidades_Saude: [
-    'ID', 'CNES', 'Nome da Unidade', 'Bairro / Comunidade', 'Telefone'
+  Veiculos: [
+    'ID', 'Placa', 'Modelo', 'Cor', 'Ano', 'Tipo', 'Categoria Padrão', 'Capacidade', 'Status'
   ],
-  Pontos_Espera: [
-    'ID', 'Nome do Ponto', 'Endereço', 'Bairro / Região', 'Horário Estimado', 'Ponto de Referência'
+  Repasses_Financeiros: [
+    'ID', 'Corrida ID', 'Código Corrida', 'Motorista ID', 'Motorista Nome', 'Valor Bruto (R$)', 'Taxa App (R$)', 'Líquido Motorista (R$)', 'Pagamento', 'Status Repasse', 'Data Pagamento', 'Recibo Assinado', 'Observações'
+  ],
+  Pontos_SVF: [
+    'ID', 'Nome do Ponto', 'Bairro', 'Referência', 'Latitude', 'Longitude', 'Zona'
+  ],
+  Categorias_Tarifas: [
+    'ID', 'Categoria', 'Tarifa Base', 'Valor por Km', 'Valor Mínimo', 'Chegada Média (min)', 'Descrição'
+  ],
+  Bases_Operacao: [
+    'ID', 'Nome da Base', 'Bairro', 'Endereço', 'Telefone'
   ],
   Operadores: [
-    'ID', 'CPF', 'Nome Completo', 'Perfil', 'Cargo', 'Ponto TFD Lotação', 'Ativo'
-  ]
+    'ID', 'CPF', 'Nome Completo', 'Perfil', 'Cargo', 'Base Operação', 'Ativo'
+  ],
 };
 
-// 3. Create fresh Spreadsheet with all tabs and populate initial database
-export async function createTFDSpreadsheet(token: string, db: TFDDatabase): Promise<GoogleSheetMeta> {
+// 3. Criar nova planilha MobiFé SVF no Google Drive
+export async function createMobiSpreadsheet(token: string, db: MobiFeDatabase): Promise<GoogleSheetMeta> {
   const sheetTitles = Object.keys(HEADERS);
   const sheetsPayload = sheetTitles.map((title) => ({
     properties: {
@@ -95,7 +94,6 @@ export async function createTFDSpreadsheet(token: string, db: TFDDatabase): Prom
     },
   }));
 
-  // Create spreadsheet
   const createRes = await fetch('https://sheets.googleapis.com/v4/spreadsheets', {
     method: 'POST',
     headers: {
@@ -119,7 +117,6 @@ export async function createTFDSpreadsheet(token: string, db: TFDDatabase): Prom
   const spreadsheetId = created.spreadsheetId;
   setStoredSpreadsheetId(spreadsheetId);
 
-  // Now populate with headers and data
   await pushDatabaseToSheets(token, spreadsheetId, db);
 
   return {
@@ -129,102 +126,98 @@ export async function createTFDSpreadsheet(token: string, db: TFDDatabase): Prom
   };
 }
 
-// 4. Push local database to Google Sheets
-export async function pushDatabaseToSheets(token: string, spreadsheetId: string, db: TFDDatabase): Promise<void> {
-  // Format tables
-  const pacientesRows = [
-    HEADERS.Pacientes,
-    ...db.pacientes.map((p) => [
-      p.id, p.cpf, p.cartao_sus, p.nome_completo, p.data_nascimento, p.telefone_whatsapp, p.endereco, p.bairro, p.unidade_saude_id, p.grupo_vulnerabilidade, p.criado_em
-    ]),
-  ];
-
-  const solicitacoesRows = [
-    HEADERS.Solicitacoes_TFD,
-    ...db.solicitacoes_tfd.map((s) => [
-      s.id, s.ordem_numero || '', s.paciente_id, s.cid_10, s.cid_10_descricao || '', s.especialidade_medica, s.hospital_destino, s.cidade_destino, s.data_agendada_consulta, s.horario_agendado_consulta || '', s.requer_acompanhante ? 'Sim' : 'Não', s.justificativa_acompanhante || '', s.status, s.ponto_espera_nome || '', s.horario_saida_previsto || '', s.data_viagem_prevista || '', s.operador_emissor_nome || '', s.data_solicitacao, s.observacoes || ''
-    ]),
-  ];
-
-  const viagensRows = [
-    HEADERS.Viagens,
-    ...db.viagens_agendadas.map((v) => [
-      v.id, v.codigo_viagem, v.cidade_destino, v.data_partida, v.horario_partida, v.ponto_encontro, v.veiculo_id, v.motorista_id, v.status_viagem, v.observacoes || ''
-    ]),
-  ];
-
+// 4. Enviar dados locais para o Google Planilhas
+export async function pushDatabaseToSheets(token: string, spreadsheetId: string, db: MobiFeDatabase): Promise<void> {
   const passageirosRows = [
-    HEADERS.Passageiros_Viagem,
-    ...db.passageiros_viagem.map((pv) => [
-      pv.id, pv.viagem_id, pv.solicitacao_id, pv.tipo_passageiro, pv.nome_passageiro, pv.cpf_passageiro, pv.cartao_sus_passageiro || '', pv.numero_poltrona, pv.status_presenca, pv.voucher_token, pv.ponto_espera_nome || '', pv.horario_embarque || pv.horario_embarque_ponto || ''
+    HEADERS.Passageiros,
+    ...db.passageiros.map((p) => [
+      p.id, p.nome_completo, p.telefone_whatsapp, p.cpf || '', p.bairro_padrao, p.endereco_padrao, p.observacoes || '', p.total_corridas, p.criado_em,
     ]),
   ];
 
-  const diariasRows = [
-    HEADERS.Diarias,
-    ...db.diarias_ajuda_custo.map((d) => [
-      d.id, d.solicitacao_id, d.tipo_concessao, d.valor_pago, d.forma_pagamento, d.recibo_assinado ? 'Sim' : 'Não', d.data_pagamento, d.observacoes || ''
-    ]),
-  ];
-
-  const veiculosRows = [
-    HEADERS.Veiculos,
-    ...db.veiculos.map((v) => [
-      v.id, v.placa, v.modelo, v.capacidade_passageiros, v.status, v.tipo_veiculo
+  const corridasRows = [
+    HEADERS.Corridas,
+    ...db.corridas.map((c) => [
+      c.id, c.codigo_corrida, c.passageiro_id, c.passageiro_nome, c.passageiro_telefone, c.categoria,
+      c.origem_nome, c.destino_nome, c.distancia_km, c.tempo_estimado_min, c.valor_total, c.taxa_app,
+      c.valor_motorista, c.forma_pagamento, c.status, c.motorista_nome || '', c.veiculo_info || '',
+      c.codigo_embarque, c.data_corrida, c.hora_corrida, c.observacoes || '',
     ]),
   ];
 
   const motoristasRows = [
     HEADERS.Motoristas,
     ...db.motoristas.map((m) => [
-      m.id, m.nome_completo, m.cpf, m.cnh, m.categoria_cnh, m.celular
+      m.id, m.nome_completo, m.cpf, m.cnh, m.categoria_cnh, m.celular_whatsapp, m.veiculo_id, m.status, m.avaliacao_media, m.percentual_repasse,
     ]),
   ];
 
-  const unidadesRows = [
-    HEADERS.Unidades_Saude,
-    ...db.unidades_saude.map((u) => [
-      u.id, u.cnes, u.nome, u.bairro_comunidade, u.telefone
+  const veiculosRows = [
+    HEADERS.Veiculos,
+    ...db.veiculos.map((v) => [
+      v.id, v.placa, v.modelo, v.cor, v.ano, v.tipo_veiculo, v.categoria_padrao, v.capacidade, v.status,
+    ]),
+  ];
+
+  const repassesRows = [
+    HEADERS.Repasses_Financeiros,
+    ...db.repasses_financeiros.map((r) => [
+      r.id, r.corrida_id, r.codigo_corrida, r.motorista_id, r.motorista_nome, r.valor_bruto, r.taxa_plataforma,
+      r.valor_liquido_motorista, r.forma_pagamento, r.status_repasse, r.data_pagamento, r.recibo_assinado ? 'Sim' : 'Não', r.observacoes || '',
     ]),
   ];
 
   const pontosRows = [
-    HEADERS.Pontos_Espera,
-    ...db.pontos_espera.map((pe) => [
-      pe.id, pe.nome, pe.endereco, pe.bairro_regiao, pe.horario_estimado_passagem, pe.referencia
+    HEADERS.Pontos_SVF,
+    ...db.pontos_svf.map((pt) => [
+      pt.id, pt.nome, pt.bairro, pt.referencia, pt.lat, pt.lng, pt.zona,
+    ]),
+  ];
+
+  const tarifasRows = [
+    HEADERS.Categorias_Tarifas,
+    ...db.categorias_tarifas.map((t) => [
+      t.id, t.categoria, t.tarifa_base, t.valor_por_km, t.valor_minimo, t.tempo_medio_chegada_min, t.descricao,
+    ]),
+  ];
+
+  const basesRows = [
+    HEADERS.Bases_Operacao,
+    ...db.bases_operacao.map((b) => [
+      b.id, b.nome, b.bairro, b.endereco, b.telefone,
     ]),
   ];
 
   const operadoresRows = [
     HEADERS.Operadores,
     ...db.usuarios_sistema.map((u) => [
-      u.id, u.cpf, u.nome_completo, u.perfil, u.cargo, u.ponto_tfd_lotacao, u.ativo ? 'Ativo' : 'Inativo'
+      u.id, u.cpf, u.nome_completo, u.perfil, u.cargo, u.base_operacao || '', u.ativo ? 'Ativo' : 'Inativo',
     ]),
   ];
 
   const updateData = [
-    { range: 'Pacientes!A1:K', values: pacientesRows },
-    { range: 'Solicitacoes_TFD!A1:S', values: solicitacoesRows },
-    { range: 'Viagens!A1:J', values: viagensRows },
-    { range: 'Passageiros_Viagem!A1:L', values: passageirosRows },
-    { range: 'Diarias!A1:H', values: diariasRows },
-    { range: 'Veiculos!A1:F', values: veiculosRows },
-    { range: 'Motoristas!A1:F', values: motoristasRows },
-    { range: 'Unidades_Saude!A1:E', values: unidadesRows },
-    { range: 'Pontos_Espera!A1:F', values: pontosRows },
+    { range: 'Passageiros!A1:I', values: passageirosRows },
+    { range: 'Corridas!A1:U', values: corridasRows },
+    { range: 'Motoristas!A1:J', values: motoristasRows },
+    { range: 'Veiculos!A1:I', values: veiculosRows },
+    { range: 'Repasses_Financeiros!A1:M', values: repassesRows },
+    { range: 'Pontos_SVF!A1:G', values: pontosRows },
+    { range: 'Categorias_Tarifas!A1:G', values: tarifasRows },
+    { range: 'Bases_Operacao!A1:E', values: basesRows },
     { range: 'Operadores!A1:G', values: operadoresRows },
   ];
 
-  // Clear existing ranges to avoid ghost rows
   for (const item of updateData) {
     const sheetName = item.range.split('!')[0];
-    await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/${encodeURIComponent(sheetName)}!A2:Z1000:clear`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${token}` },
-    }).catch(() => {});
+    await fetch(
+      `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/${encodeURIComponent(sheetName)}!A2:Z1000:clear`,
+      {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      }
+    ).catch(() => {});
   }
 
-  // Batch update
   const batchRes = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values:batchUpdate`, {
     method: 'POST',
     headers: {
@@ -243,22 +236,27 @@ export async function pushDatabaseToSheets(token: string, spreadsheetId: string,
   }
 }
 
-// 5. Pull database from Google Sheets
-export async function pullDatabaseFromSheets(token: string, spreadsheetId: string, currentDb: TFDDatabase): Promise<TFDDatabase> {
+// 5. Baixar dados do Google Planilhas
+export async function pullDatabaseFromSheets(
+  token: string,
+  spreadsheetId: string,
+  currentDb: MobiFeDatabase
+): Promise<MobiFeDatabase> {
   const ranges = [
-    'Pacientes!A2:K1000',
-    'Solicitacoes_TFD!A2:S1000',
-    'Viagens!A2:J1000',
-    'Passageiros_Viagem!A2:L1000',
-    'Diarias!A2:H1000',
-    'Veiculos!A2:F1000',
-    'Motoristas!A2:F1000',
-    'Unidades_Saude!A2:E1000',
-    'Pontos_Espera!A2:F1000',
+    'Passageiros!A2:I1000',
+    'Corridas!A2:U1000',
+    'Motoristas!A2:J1000',
+    'Veiculos!A2:I1000',
+    'Repasses_Financeiros!A2:M1000',
+    'Pontos_SVF!A2:G1000',
+    'Categorias_Tarifas!A2:G1000',
+    'Bases_Operacao!A2:E1000',
     'Operadores!A2:G1000',
   ];
 
-  const url = `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values:batchGet?${ranges.map((r) => `ranges=${encodeURIComponent(r)}`).join('&')}`;
+  const url = `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values:batchGet?${ranges
+    .map((r) => `ranges=${encodeURIComponent(r)}`)
+    .join('&')}`;
   const res = await fetch(url, {
     headers: { Authorization: `Bearer ${token}` },
   });
@@ -271,178 +269,163 @@ export async function pullDatabaseFromSheets(token: string, spreadsheetId: strin
   const data = await res.json();
   const valueRanges = data.valueRanges || [];
 
-  const newDb: TFDDatabase = {
-    pacientes: [],
-    solicitacoes_tfd: [],
-    acompanhantes: currentDb.acompanhantes || [],
-    viagens_agendadas: [],
-    passageiros_viagem: [],
-    diarias_ajuda_custo: [],
-    veiculos: [],
+  const newDb: MobiFeDatabase = {
+    passageiros: [],
+    corridas: [],
     motoristas: [],
-    unidades_saude: [],
-    pontos_espera: [],
+    veiculos: [],
+    repasses_financeiros: [],
+    pontos_svf: [],
+    categorias_tarifas: [],
+    bases_operacao: [],
     usuarios_sistema: [],
   };
 
-  // Map Pacientes
-  const pacRows = valueRanges[0]?.values || [];
-  newDb.pacientes = pacRows.map((r: any[]) => ({
-    id: r[0] || `pac-${Date.now()}`,
-    cpf: r[1] || '',
-    cartao_sus: r[2] || '',
-    nome_completo: r[3] || '',
-    data_nascimento: r[4] || '',
-    telefone_whatsapp: r[5] || '',
-    endereco: r[6] || '',
-    bairro: r[7] || '',
-    unidade_saude_id: r[8] || 'usf-01',
-    grupo_vulnerabilidade: (r[9] as any) || 'Nenhum',
-    criado_em: r[10] || new Date().toISOString(),
+  const pasRows = valueRanges[0]?.values || [];
+  newDb.passageiros = pasRows.map((r: any[]) => ({
+    id: r[0] || `pas-${Date.now()}`,
+    nome_completo: r[1] || '',
+    telefone_whatsapp: r[2] || '',
+    cpf: r[3] || '',
+    bairro_padrao: r[4] || 'Centro',
+    endereco_padrao: r[5] || '',
+    observacoes: r[6] || '',
+    total_corridas: Number(r[7]) || 0,
+    criado_em: r[8] || new Date().toISOString(),
   }));
 
-  // Map Solicitacoes_TFD
-  const solRows = valueRanges[1]?.values || [];
-  newDb.solicitacoes_tfd = solRows.map((r: any[]) => ({
-    id: r[0] || `sol-${Date.now()}`,
-    ordem_numero: r[1] || '',
-    paciente_id: r[2] || '',
-    cid_10: r[3] || '',
-    cid_10_descricao: r[4] || '',
-    especialidade_medica: r[5] || '',
-    hospital_destino: r[6] || '',
-    cidade_destino: r[7] || '',
-    data_agendada_consulta: r[8] || '',
-    horario_agendado_consulta: r[9] || '',
-    requer_acompanhante: r[10] === 'Sim' || r[10] === 'true',
-    justificativa_acompanhante: r[11] || '',
-    status: (r[12] as any) || 'Pendente',
-    ponto_espera_nome: r[13] || '',
-    horario_saida_previsto: r[14] || '',
-    data_viagem_prevista: r[15] || '',
-    operador_emissor_nome: r[16] || '',
-    data_solicitacao: r[17] || new Date().toISOString(),
-    observacoes: r[18] || '',
+  const corRows = valueRanges[1]?.values || [];
+  newDb.corridas = corRows.map((r: any[]) => ({
+    id: r[0] || `cor-${Date.now()}`,
+    codigo_corrida: r[1] || '',
+    passageiro_id: r[2] || '',
+    passageiro_nome: r[3] || '',
+    passageiro_telefone: r[4] || '',
+    categoria: (r[5] as any) || 'MobiFé Pop',
+    origem_nome: r[6] || '',
+    origem_bairro: 'SVF',
+    origem_x: 48,
+    origem_y: 48,
+    destino_nome: r[7] || '',
+    destino_bairro: 'SVF',
+    destino_x: 72,
+    destino_y: 35,
+    distancia_km: Number(r[8]) || 2.5,
+    tempo_estimado_min: Number(r[9]) || 7,
+    valor_total: Number(r[10]) || 12.0,
+    taxa_app: Number(r[11]) || 2.4,
+    valor_motorista: Number(r[12]) || 9.6,
+    forma_pagamento: (r[13] as any) || 'PIX',
+    status: (r[14] as any) || 'Solicitada',
+    motorista_nome: r[15] || '',
+    veiculo_info: r[16] || '',
+    codigo_embarque: r[17] || '0000',
+    voucher_token: r[1] || `MF-${Date.now()}`,
+    data_corrida: r[18] || new Date().toISOString().split('T')[0],
+    hora_corrida: r[19] || '08:00',
+    data_hora_solicitacao: new Date().toISOString(),
+    observacoes: r[20] || '',
   }));
 
-  // Map Viagens
-  const vgRows = valueRanges[2]?.values || [];
-  newDb.viagens_agendadas = vgRows.map((r: any[]) => ({
-    id: r[0] || `vg-${Date.now()}`,
-    codigo_viagem: r[1] || '',
-    cidade_destino: r[2] || '',
-    data_partida: r[3] || '',
-    horario_partida: r[4] || '',
-    ponto_encontro: r[5] || '',
-    veiculo_id: r[6] || '',
-    motorista_id: r[7] || '',
-    status_viagem: (r[8] as any) || 'Programada',
-    observacoes: r[9] || '',
+  const motRows = valueRanges[2]?.values || [];
+  newDb.motoristas = motRows.length
+    ? motRows.map((r: any[]) => ({
+        id: r[0] || '',
+        nome_completo: r[1] || '',
+        cpf: r[2] || '',
+        cnh: r[3] || '',
+        categoria_cnh: (r[4] as any) || 'B',
+        celular_whatsapp: r[5] || '',
+        veiculo_id: r[6] || '',
+        status: (r[7] as any) || 'Online',
+        avaliacao_media: Number(r[8]) || 5.0,
+        percentual_repasse: Number(r[9]) || 80,
+        pos_x: 50,
+        pos_y: 50,
+      }))
+    : currentDb.motoristas;
+
+  const veicRows = valueRanges[3]?.values || [];
+  newDb.veiculos = veicRows.length
+    ? veicRows.map((r: any[]) => ({
+        id: r[0] || '',
+        placa: r[1] || '',
+        modelo: r[2] || '',
+        cor: r[3] || '',
+        ano: r[4] || '',
+        tipo_veiculo: (r[5] as any) || 'Hatch Pop',
+        categoria_padrao: (r[6] as any) || 'MobiFé Pop',
+        capacidade: Number(r[7]) || 4,
+        status: (r[8] as any) || 'Disponível',
+      }))
+    : currentDb.veiculos;
+
+  const repRows = valueRanges[4]?.values || [];
+  newDb.repasses_financeiros = repRows.map((r: any[]) => ({
+    id: r[0] || `rep-${Date.now()}`,
+    corrida_id: r[1] || '',
+    codigo_corrida: r[2] || '',
+    motorista_id: r[3] || '',
+    motorista_nome: r[4] || '',
+    valor_bruto: Number(r[5]) || 0,
+    taxa_plataforma: Number(r[6]) || 0,
+    valor_liquido_motorista: Number(r[7]) || 0,
+    forma_pagamento: (r[8] as any) || 'PIX',
+    status_repasse: (r[9] as any) || 'Pendente',
+    data_pagamento: r[10] || '',
+    recibo_assinado: r[11] === 'Sim' || r[11] === 'true',
+    observacoes: r[12] || '',
   }));
 
-  // Map Passageiros_Viagem
-  const pvRows = valueRanges[3]?.values || [];
-  newDb.passageiros_viagem = pvRows.map((r: any[]) => ({
-    id: r[0] || `pv-${Date.now()}`,
-    viagem_id: r[1] || '',
-    solicitacao_id: r[2] || '',
-    tipo_passageiro: (r[3] as any) || 'Paciente',
-    nome_passageiro: r[4] || '',
-    cpf_passageiro: r[5] || '',
-    cartao_sus_passageiro: r[6] || '',
-    numero_poltrona: Number(r[7]) || 1,
-    status_presenca: (r[8] as any) || 'Pendente',
-    voucher_token: r[9] || '',
-    ponto_espera_nome: r[10] || '',
-    horario_embarque_ponto: r[11] || '',
-  }));
+  const ptRows = valueRanges[5]?.values || [];
+  newDb.pontos_svf = ptRows.length
+    ? ptRows.map((r: any[]) => ({
+        id: r[0] || '',
+        nome: r[1] || '',
+        bairro: r[2] || '',
+        referencia: r[3] || '',
+        lat: Number(r[4]) || -7.5907,
+        lng: Number(r[5]) || -35.4913,
+        zona: (r[6] as any) || 'Sede',
+      }))
+    : currentDb.pontos_svf;
 
-  // Map Diarias
-  const diaRows = valueRanges[4]?.values || [];
-  newDb.diarias_ajuda_custo = diaRows.map((r: any[]) => ({
-    id: r[0] || `dia-${Date.now()}`,
-    solicitacao_id: r[1] || '',
-    tipo_concessao: (r[2] as any) || 'Alimentação',
-    valor_pago: Number(r[3]) || 0,
-    forma_pagamento: (r[4] as any) || 'PIX',
-    recibo_assinado: r[5] === 'Sim' || r[5] === 'true',
-    data_pagamento: r[6] || '',
-    observacoes: r[7] || '',
-  }));
+  const tarRows = valueRanges[6]?.values || [];
+  newDb.categorias_tarifas = tarRows.length
+    ? tarRows.map((r: any[]) => ({
+        id: r[0] || '',
+        categoria: (r[1] as any) || 'MobiFé Pop',
+        tarifa_base: Number(r[2]) || 8,
+        valor_por_km: Number(r[3]) || 2.5,
+        valor_minimo: Number(r[4]) || 10,
+        tempo_medio_chegada_min: Number(r[5]) || 4,
+        descricao: r[6] || '',
+      }))
+    : currentDb.categorias_tarifas;
 
-  // Map Veículos
-  const veicRows = valueRanges[5]?.values || [];
-  if (veicRows.length > 0) {
-    newDb.veiculos = veicRows.map((r: any[]) => ({
-      id: r[0] || '',
-      placa: r[1] || '',
-      modelo: r[2] || '',
-      capacidade_passageiros: Number(r[3]) || 15,
-      status: (r[4] as any) || 'Ativo',
-      tipo_veiculo: (r[5] as any) || 'Van',
-    }));
-  } else {
-    newDb.veiculos = currentDb.veiculos;
-  }
+  const baseRows = valueRanges[7]?.values || [];
+  newDb.bases_operacao = baseRows.length
+    ? baseRows.map((r: any[]) => ({
+        id: r[0] || '',
+        nome: r[1] || '',
+        bairro: r[2] || '',
+        endereco: r[3] || '',
+        telefone: r[4] || '',
+      }))
+    : currentDb.bases_operacao;
 
-  // Map Motoristas
-  const motRows = valueRanges[6]?.values || [];
-  if (motRows.length > 0) {
-    newDb.motoristas = motRows.map((r: any[]) => ({
-      id: r[0] || '',
-      nome_completo: r[1] || '',
-      cpf: r[2] || '',
-      cnh: r[3] || '',
-      categoria_cnh: (r[4] as any) || 'D',
-      celular: r[5] || '',
-    }));
-  } else {
-    newDb.motoristas = currentDb.motoristas;
-  }
-
-  // Map Unidades_Saude
-  const usfRows = valueRanges[7]?.values || [];
-  if (usfRows.length > 0) {
-    newDb.unidades_saude = usfRows.map((r: any[]) => ({
-      id: r[0] || '',
-      cnes: r[1] || '',
-      nome: r[2] || '',
-      bairro_comunidade: r[3] || '',
-      telefone: r[4] || '',
-    }));
-  } else {
-    newDb.unidades_saude = currentDb.unidades_saude;
-  }
-
-  // Map Pontos_Espera
-  const peRows = valueRanges[8]?.values || [];
-  if (peRows.length > 0) {
-    newDb.pontos_espera = peRows.map((r: any[]) => ({
-      id: r[0] || '',
-      nome: r[1] || '',
-      endereco: r[2] || '',
-      bairro_regiao: r[3] || '',
-      horario_estimado_passagem: r[4] || '',
-      referencia: r[5] || '',
-    }));
-  } else {
-    newDb.pontos_espera = currentDb.pontos_espera;
-  }
-
-  // Map Operadores
-  const opRows = valueRanges[9]?.values || [];
+  const opRows = valueRanges[8]?.values || [];
   if (opRows.length > 0) {
     newDb.usuarios_sistema = opRows.map((r: any[]) => ({
       id: r[0] || '',
       cpf: r[1] || '',
       nome_completo: r[2] || '',
-      perfil: (r[3] as any) || 'Operador',
-      cargo: r[4] || 'Operador TFD',
-      ponto_tfd_lotacao: r[5] || '',
+      perfil: (r[3] as any) || 'Atendente',
+      cargo: r[4] || 'Operador MobiFé',
+      base_operacao: r[5] || '',
       ativo: r[6] === 'Ativo' || r[6] === 'true',
-      senha: '1234', // Default safe password
+      senha: '1234',
     }));
-    // Preserve Master credentials if missing
     if (!newDb.usuarios_sistema.some((u) => u.cpf.replace(/\D/g, '') === '13012994483')) {
       newDb.usuarios_sistema.unshift(currentDb.usuarios_sistema[0]);
     }

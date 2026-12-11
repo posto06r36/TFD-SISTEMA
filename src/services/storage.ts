@@ -1,95 +1,38 @@
-import { TFDDatabase, UsuarioSistema } from '../types/tfd';
+import { MobiFeDatabase, UsuarioSistema } from '../types/mobife';
+import { SVF_DEFAULT_POINTS, DEFAULT_TARIFFS } from '../utils/svfLocations';
 
-const STORAGE_KEY = 'tfd_municipal_database_v3';
-const ACTIVE_USER_KEY = 'tfd_active_user_v3';
+const STORAGE_KEY = 'mobife_svf_database_v1';
+const ACTIVE_USER_KEY = 'mobife_svf_active_user_v1';
 
-// Base de dados inicial com EXATAMENTE 1 EXEMPLO DE CADA SERVIÇO / ENTIDADE
+// Base de dados inicial com EXATAMENTE 1 EXEMPLO DE CADA SERVIÇO
 // e APENAS o usuário MASTER solicitado: CPF 13012994483, Senha 1234
-export const INITIAL_DATABASE: TFDDatabase = {
-  unidades_saude: [
+export const INITIAL_DATABASE: MobiFeDatabase = {
+  bases_operacao: [
     {
-      id: 'usf-01',
-      cnes: '2548912',
-      nome: 'USF Central Dr. Aloysio de Castro',
-      bairro_comunidade: 'Centro',
-      telefone: '(75) 3281-2200',
-    },
-  ],
-
-  pontos_espera: [
-    {
-      id: 'pe-01',
-      nome: 'Pátio da Secretaria Municipal de Saúde (Centro)',
-      endereco: 'Av. Getúlio Vargas, 100',
-      bairro_regiao: 'Centro',
-      horario_estimado_passagem: '03:30',
-      referencia: 'Em frente ao portão principal da Secretaria',
-    },
-    {
-      id: 'pe-02',
-      nome: 'Praça da Matriz / Coreto Central',
-      endereco: 'Praça Castro Alves, s/n',
-      bairro_regiao: 'Centro Histórico',
-      horario_estimado_passagem: '03:45',
-      referencia: 'Ao lado do coreto central',
-    },
-  ],
-
-  // 1 Exemplo de Paciente
-  pacientes: [
-    {
-      id: 'pac-01',
-      cpf: '702.481.932-15',
-      cartao_sus: '702 4819 3215 0004',
-      nome_completo: 'Dona Raimunda Nonata dos Santos',
-      data_nascimento: '1958-04-12',
-      telefone_whatsapp: '(75) 98844-1234',
-      endereco: 'Rua das Flores, 142',
+      id: 'base-svf-01',
+      nome: 'Central MobiFé SVF - Sede',
       bairro: 'Centro',
-      unidade_saude_id: 'usf-01',
-      grupo_vulnerabilidade: 'Idoso',
-      criado_em: '2026-10-20T10:00:00Z',
+      endereco: 'Praça da Matriz, 100 - São Vicente Férrer - PE',
+      telefone: '(81) 98844-0001',
     },
   ],
 
-  // 1 Exemplo de Solicitação TFD
-  solicitacoes_tfd: [
-    {
-      id: 'sol-01',
-      paciente_id: 'pac-01',
-      cid_10: 'H25.9',
-      cid_10_descricao: 'Catarata senil não especificada',
-      especialidade_medica: 'Oftalmologia / Cirurgia de Facectomia',
-      hospital_destino: 'Hospital das Clínicas da UFBA',
-      cidade_destino: 'Salvador',
-      data_agendada_consulta: '2026-10-26',
-      horario_agendado_consulta: '08:30',
-      requer_acompanhante: true,
-      justificativa_acompanhante: 'Paciente idosa (68 anos) com acuidade visual severamente reduzida, necessita de auxílio para locomoção.',
-      status: 'Aprovado',
-      observacoes: 'Procedimento cirúrgico ambulatorial confirmado pela Central Estadual de Regulação.',
-      data_solicitacao: '2026-10-20T09:00:00Z',
-      laudo_anexo_nome: 'laudo_oftalmo_raimunda.pdf',
-      laudo_medico_crm: 'CRM-BA 19842',
-      ponto_espera_id: 'pe-01',
-      ponto_espera_nome: 'Pátio da Secretaria Municipal de Saúde (Centro)',
-      horario_saida_previsto: '03:30',
-      data_viagem_prevista: '2026-10-26',
-      ordem_numero: 'OS-TFD-2026/0001',
-      operador_emissor_nome: 'Administrador Master TFD',
-      ponto_tfd_origem: 'Central Municipal de TFD - Sede',
-    },
-  ],
+  pontos_svf: SVF_DEFAULT_POINTS,
 
-  // 1 Exemplo de Acompanhante
-  acompanhantes: [
+  categorias_tarifas: DEFAULT_TARIFFS,
+
+  // 1 Exemplo de Passageiro
+  passageiros: [
     {
-      id: 'acomp-01',
-      solicitacao_id: 'sol-01',
-      cpf: '492.118.005-43',
-      nome_completo: 'Mariana dos Santos Moreira',
-      grau_parentesco: 'Filha',
-      telefone: '(75) 98844-9988',
+      id: 'pas-01',
+      nome_completo: 'Maria Clara dos Santos',
+      telefone_whatsapp: '(81) 98844-1234',
+      cpf: '702.481.932-15',
+      bairro_padrao: 'Centro - Sede SVF',
+      endereco_padrao: 'Rua da Matriz, 142 - São Vicente Férrer - PE',
+      observacoes: 'Passageira frequente (embarque na Praça da Matriz)',
+      total_corridas: 1,
+      criado_em: '2026-12-10T10:00:00Z',
     },
   ],
 
@@ -97,105 +40,117 @@ export const INITIAL_DATABASE: TFDDatabase = {
   veiculos: [
     {
       id: 'veic-01',
-      placa: 'PKB-4G21',
-      modelo: 'Mercedes-Benz Sprinter 415 CDI (Ar/Elevador PNE)',
-      capacidade_passageiros: 15,
-      status: 'Ativo',
-      tipo_veiculo: 'Van',
+      placa: 'SVF-4G21',
+      modelo: 'Fiat Argo 1.0 Drive (Ar-condicionado)',
+      cor: 'Prata',
+      ano: '2024',
+      tipo_veiculo: 'Hatch Pop',
+      categoria_padrao: 'MobiFé Pop',
+      capacidade: 4,
+      status: 'Disponível',
     },
   ],
 
-  // 1 Exemplo de Motorista
+  // 1 Exemplo de Motorista Parceiro
   motoristas: [
     {
       id: 'mot-01',
-      nome_completo: 'Antônio José da Silva (Tonho)',
+      nome_completo: 'Carlos Eduardo Silva (Dudu)',
       cpf: '402.193.882-01',
       cnh: '04829103991',
-      categoria_cnh: 'D',
-      celular: '(75) 99188-4422',
-    },
-  ],
-
-  // 1 Exemplo de Viagem Agendada
-  viagens_agendadas: [
-    {
-      id: 'vg-01',
-      codigo_viagem: 'TFD-VG-2026-001',
-      cidade_destino: 'Salvador',
-      data_partida: '2026-10-26',
-      horario_partida: '04:00',
-      ponto_encontro: 'Pátio da Secretaria Municipal de Saúde (Av. Getúlio Vargas, 100)',
+      categoria_cnh: 'B',
+      celular_whatsapp: '(81) 99188-4422',
       veiculo_id: 'veic-01',
-      motorista_id: 'mot-01',
-      status_viagem: 'Programada',
-      observacoes: 'Roteiro TFD: Hospital das Clínicas da UFBA.',
+      status: 'Online',
+      avaliacao_media: 4.95,
+      percentual_repasse: 80,
+      lat: -7.5912,
+      lng: -35.4905,
+      pos_x: 52,
+      pos_y: 44,
     },
   ],
 
-  // 1 Exemplo de Passageiros alocados (Paciente e Acompanhante da solicitação 01)
-  passageiros_viagem: [
+  // 1 Exemplo de Corrida MobiFé
+  corridas: [
     {
-      id: 'pv-01',
-      viagem_id: 'vg-01',
-      solicitacao_id: 'sol-01',
-      tipo_passageiro: 'Paciente',
-      nome_passageiro: 'Dona Raimunda Nonata dos Santos',
-      cpf_passageiro: '702.481.932-15',
-      cartao_sus_passageiro: '702 4819 3215 0004',
-      numero_poltrona: 1,
-      status_presenca: 'Pendente',
-      voucher_token: 'VCH-2026-R8N1',
-      ponto_espera_nome: 'Pátio da Secretaria Municipal de Saúde (Centro)',
-      horario_embarque_ponto: '03:30',
-    },
-    {
-      id: 'pv-02',
-      viagem_id: 'vg-01',
-      solicitacao_id: 'sol-01',
-      tipo_passageiro: 'Acompanhante',
-      nome_passageiro: 'Mariana dos Santos Moreira',
-      cpf_passageiro: '492.118.005-43',
-      numero_poltrona: 2,
-      status_presenca: 'Pendente',
-      voucher_token: 'VCH-2026-R8N2',
-      ponto_espera_nome: 'Pátio da Secretaria Municipal de Saúde (Centro)',
-      horario_embarque_ponto: '03:30',
-    },
-  ],
-
-  // 1 Exemplo de Diária de Ajuda de Custo
-  diarias_ajuda_custo: [
-    {
-      id: 'dia-01',
-      solicitacao_id: 'sol-01',
-      tipo_concessao: 'Alimentação',
-      valor_pago: 80.00,
+      id: 'cor-01',
+      codigo_corrida: 'MF-2026/0001',
+      passageiro_id: 'pas-01',
+      passageiro_nome: 'Maria Clara dos Santos',
+      passageiro_telefone: '(81) 98844-1234',
+      categoria: 'MobiFé Pop',
+      origem_nome: 'Praça da Matriz (Centro)',
+      origem_bairro: 'Centro - Sede SVF',
+      origem_lat: -7.5907,
+      origem_lng: -35.4913,
+      origem_x: 48,
+      origem_y: 48,
+      destino_nome: 'Unidade Mista / Hospital de SVF',
+      destino_bairro: 'Sede SVF',
+      destino_lat: -7.5885,
+      destino_lng: -35.4936,
+      destino_x: 72,
+      destino_y: 35,
+      distancia_km: 1.1,
+      tempo_estimado_min: 4,
+      valor_total: 10.75,
+      taxa_app: 2.15,
+      valor_motorista: 8.6,
       forma_pagamento: 'PIX',
-      recibo_assinado: true,
-      data_pagamento: '2026-10-21',
-      observacoes: 'Auxílio alimentação para paciente e acompanhante conforme Portaria SAS/MS 055/1999.',
+      status_pagamento: 'Pago',
+      status: 'Finalizada',
+      motorista_id: 'mot-01',
+      motorista_nome: 'Carlos Eduardo Silva (Dudu)',
+      veiculo_id: 'veic-01',
+      veiculo_info: 'Fiat Argo Prata · SVF-4G21',
+      operador_emissor_id: 'usr-master',
+      operador_emissor_nome: 'Administrador Master MobiFé',
+      voucher_token: 'MF-SVF-0001',
+      codigo_embarque: '4829',
+      data_hora_solicitacao: new Date().toISOString(),
+      data_corrida: new Date().toISOString().split('T')[0],
+      hora_corrida: '09:30',
+      observacoes: 'Corrida exemplo em São Vicente Férrer - PE.',
     },
   ],
 
-  // APENAS O USUÁRIO MASTER SOLICITADO
+  // 1 Exemplo de Repasse Financeiro
+  repasses_financeiros: [
+    {
+      id: 'rep-01',
+      corrida_id: 'cor-01',
+      codigo_corrida: 'MF-2026/0001',
+      motorista_id: 'mot-01',
+      motorista_nome: 'Carlos Eduardo Silva (Dudu)',
+      valor_bruto: 16.5,
+      taxa_plataforma: 3.3,
+      valor_liquido_motorista: 13.2,
+      forma_pagamento: 'PIX',
+      status_repasse: 'Pago',
+      data_pagamento: new Date().toISOString().split('T')[0],
+      recibo_assinado: true,
+      observacoes: 'Repasse inicial de corrida concluída em SVF.',
+    },
+  ],
+
+  // APENAS O USUÁRIO MASTER SOLICITADO (13012994483 / 1234)
   usuarios_sistema: [
     {
       id: 'usr-master',
       cpf: '130.129.944-83', // 13012994483
       senha: '1234',
       senha_hash: '1234',
-      nome_completo: 'Administrador Master TFD',
+      nome_completo: 'Administrador Master MobiFé',
       perfil: 'Master',
-      cargo: 'Coordenador Geral Master do TFD',
-      ponto_tfd_lotacao: 'Central Municipal de TFD - Sede',
+      cargo: 'Gestor Geral Master MobiFé SVF',
+      base_operacao: 'Central MobiFé SVF - Sede',
       ativo: true,
     },
   ],
 };
 
-// Storage helpers
-export function getTFDDatabase(): TFDDatabase {
+export function getMobiDatabase(): MobiFeDatabase {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) {
@@ -203,44 +158,47 @@ export function getTFDDatabase(): TFDDatabase {
       return INITIAL_DATABASE;
     }
     const parsed = JSON.parse(raw);
-    if (!parsed.pacientes || !parsed.usuarios_sistema || parsed.usuarios_sistema.length === 0) {
+    if (!parsed.passageiros || !parsed.usuarios_sistema || parsed.usuarios_sistema.length === 0) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_DATABASE));
       return INITIAL_DATABASE;
     }
+    if (!parsed.pontos_svf || !parsed.pontos_svf[0]?.lat) {
+      parsed.pontos_svf = SVF_DEFAULT_POINTS;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+    }
     return parsed;
   } catch (err) {
-    console.error('Error reading TFD Database from localStorage:', err);
+    console.error('Error reading MobiFé Database from localStorage:', err);
     return INITIAL_DATABASE;
   }
 }
 
-export function saveTFDDatabase(db: TFDDatabase): void {
+export function saveMobiDatabase(db: MobiFeDatabase): void {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
   } catch (err) {
-    console.error('Error saving TFD Database to localStorage:', err);
+    console.error('Error saving MobiFé Database to localStorage:', err);
   }
 }
 
-export function resetTFDDatabase(): TFDDatabase {
+export function resetMobiDatabase(): MobiFeDatabase {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_DATABASE));
   return INITIAL_DATABASE;
 }
 
-// Active user / Authentication helpers
 export function getActiveUser(): UsuarioSistema | null {
   try {
     const raw = localStorage.getItem(ACTIVE_USER_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (parsed && parsed.cpf) {
+      if (parsed && parsed.id) {
         return parsed;
       }
     }
   } catch {
-    // fallback
+    // ignore
   }
-  return null; // Requires login
+  return null;
 }
 
 export function setActiveUser(user: UsuarioSistema | null): void {
@@ -249,30 +207,4 @@ export function setActiveUser(user: UsuarioSistema | null): void {
   } else {
     localStorage.removeItem(ACTIVE_USER_KEY);
   }
-}
-
-export function authenticateUser(cpfInput: string, senhaInput: string, db: TFDDatabase): { success: boolean; user?: UsuarioSistema; message?: string } {
-  const cleanCpf = cpfInput.replace(/\D/g, '');
-  if (!cleanCpf) {
-    return { success: false, message: 'Por favor, informe o CPF de acesso.' };
-  }
-
-  const user = db.usuarios_sistema.find(
-    (u) => u.cpf.replace(/\D/g, '') === cleanCpf
-  );
-
-  if (!user) {
-    return { success: false, message: 'Usuário não localizado no sistema municipal.' };
-  }
-
-  if (!user.ativo) {
-    return { success: false, message: 'Este operador está desativado. Contate o Administrador Master.' };
-  }
-
-  const userPass = user.senha || user.senha_hash || '1234';
-  if (userPass !== senhaInput.trim()) {
-    return { success: false, message: 'Senha incorreta. Verifique suas credenciais.' };
-  }
-
-  return { success: true, user };
 }
